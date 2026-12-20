@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JaimeGo - Viajes con Jaime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="#" aria-label="JaimeGo, inicio">Jaime<span>Go</span></a>
+      <div class="availability"><span class="pulse" aria-hidden="true"></span> 1 conductor disponible: Jaime</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ============ PANTALLA 1: PEDIR VIAJE ============ -->
+    <section id="screen-request" class="screen active" aria-labelledby="t-request">
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <div class="grid">
+        <div class="panel">
+          <h1 id="t-request">¿A dónde te lleva Jaime?</h1>
+          <p class="lead">Elegí tu viaje. El conductor ya está elegido: es Jaime.</p>
+
+          <form id="trip-form" novalidate>
+            <div class="route-fields">
+              <div class="field">
+                <label for="origin">Punto de partida</label>
+                <select id="origin"></select>
+              </div>
+              <button type="button" id="swap" class="swap" aria-label="Intercambiar partida y destino">⇅</button>
+              <div class="field">
+                <label for="dest">Destino</label>
+                <select id="dest"></select>
+              </div>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label for="pax">Pasajeros</label>
+                <select id="pax">
+                  <option value="1">1 pasajero</option>
+                  <option value="2">2 pasajeros</option>
+                  <option value="3">3 pasajeros</option>
+                  <option value="4">4 pasajeros (máximo)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bags">Maletas</label>
+                <select id="bags">
+                  <option value="0">Sin maletas</option>
+                  <option value="1">1 maleta</option>
+                  <option value="2">2 maletas</option>
+                  <option value="3">3 maletas</option>
+                </select>
+              </div>
+            </div>
+
+            <fieldset>
+              <legend>Ambiente del viaje</legend>
+              <label class="choice"><input type="radio" name="music" value="jaime" checked> <span>La música la elige Jaime <em>gratis</em></span></label>
+              <label class="choice"><input type="radio" name="music" value="user"> <span>La música la elijo yo <em>+₡3 000</em></span></label>
+              <label class="choice"><input type="radio" name="music" value="silence"> <span>Silencio absoluto <em>+₡2 500</em></span></label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Extras</legend>
+              <label class="choice"><input type="checkbox" id="knows-road"> <span>Que Jaime se sepa el camino, sin Waze <em>+₡4 000</em></span></label>
+              <label class="choice"><input type="checkbox" id="no-politics"> <span>Que Jaime no opine de política <em>+₡1 500</em></span></label>
+            </fieldset>
+
+            <div class="field">
+              <label for="pay">Forma de pago</label>
+              <select id="pay">
+                <option>Efectivo exacto (Jaime no tiene vuelto)</option>
+                <option>SINPE Móvil (Jaime lo revisa cuando puede)</option>
+                <option disabled>Tarjeta (Jaime no tiene datáfono)</option>
+              </select>
+            </div>
+          </form>
+        </div>
+
+        <div class="col-right">
+          <div class="panel map-panel">
+            <svg id="map-main" class="map" role="img" aria-label="Mapa estilizado con la ruta del viaje"></svg>
+            <p class="legend"><span class="lg lg-a"></span> Partida <span class="lg lg-b"></span> Destino <span class="lg lg-h"></span> Casa de Jaime</p>
+            <p id="route-summary" class="route-summary"></p>
+          </div>
+
+          <div class="panel driver">
+            <div class="avatar" aria-hidden="true">J</div>
+            <div class="driver-info">
+              <h2>Jaime</h2>
+              <p class="rating">★ 4,97 <span>· 3 viajes (uno fue una mudanza)</span></p>
+              <p class="car">Toyota Yaris 2003, gris en algunas partes · Placa BJX 123</p>
+              <div class="badges"><span>Superconductor</span><span>Puntual*</span><span>Único</span></div>
+              <p class="fine">*Según Jaime.</p>
+            </div>
+            <ul class="reviews">
+              <li>«Llegó.» <cite>Mamá de Jaime · ★5</cite></li>
+              <li>«Muy amable. No dijo nada en todo el viaje.» <cite>Tío de Jaime · ★5</cite></li>
+              <li>«Me cobró el aire acondicionado, pero era la ventana.» <cite>Vecino · ★5</cite></li>
+            </ul>
+            <button type="button" id="more-drivers" class="link-btn">Ver más conductores</button>
+            <p id="more-msg" class="fine" hidden>Conductores encontrados: 0. Hay un solo Jaime. Jaime vale por varios.</p>
+          </div>
+
+          <div class="panel price">
+            <div class="price-head">
+              <h2>Precio del viaje</h2>
+              <p class="mood">Humor de Jaime ahora: <strong id="mood"></strong></p>
+            </div>
+            <ul id="breakdown" class="lines"></ul>
+            <div class="total-row"><span>Total estimado</span><strong id="total"></strong></div>
+            <p class="fine">Propina no incluida. Jaime la espera.</p>
+            <button type="submit" id="request-btn" class="btn-primary" form="trip-form">Pedir a Jaime</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANTALLA 2: BUSCANDO ============ -->
+    <section id="screen-search" class="screen" aria-labelledby="t-search">
+      <div class="panel center narrow">
+        <div class="radar" aria-hidden="true"><span></span><span></span><span></span><b>J</b></div>
+        <h1 id="t-search">Buscando conductor</h1>
+        <ol id="search-log" class="search-log" aria-live="polite"></ol>
+        <button type="button" id="search-cancel" class="btn-ghost">Cancelar búsqueda</button>
+      </div>
+    </section>
+
+    <!-- ============ PANTALLA 3: SEGUIMIENTO ============ -->
+    <section id="screen-track" class="screen" aria-labelledby="track-phase">
+      <div class="grid">
+        <div class="panel map-panel">
+          <svg id="map-track" class="map" role="img" aria-label="Mapa con la ubicación de Jaime"></svg>
+          <p class="legend"><span class="lg lg-a"></span> Partida <span class="lg lg-b"></span> Destino <span class="lg lg-h"></span> Casa de Jaime <span class="lg lg-car"></span> Jaime</p>
+          <div class="meter" id="meter" hidden>Taxímetro <strong id="meter-val">₡0</strong></div>
+        </div>
+
+        <div class="panel side">
+          <p class="eyebrow" id="track-phase">Jaime va en camino</p>
+          <div class="eta"><strong id="eta-num">--</strong><span id="eta-unit"> min</span></div>
+          <p class="fine" id="jaime-says">Jaime dice: <strong>2 min</strong></p>
+          <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+          <p id="status-line" class="status-line" aria-live="polite"></p>
+
+          <ul id="events" class="events"></ul>
+
+          <div class="chat">
+            <h2>Chat con Jaime</h2>
+            <div id="chat-log" class="chat-log" aria-live="polite"></div>
+            <div class="quick">
+              <button type="button" data-q="¿Dónde andás?">¿Dónde andás?</button>
+              <button type="button" data-q="¿Cuánto falta?">¿Cuánto falta?</button>
+              <button type="button" data-q="¿Podés ir más rápido?">¿Más rápido?</button>
+            </div>
+            <form id="chat-form" class="chat-form" autocomplete="off">
+              <label for="chat-input" class="sr">Mensaje para Jaime</label>
+              <input id="chat-input" type="text" placeholder="Escribile a Jaime..." maxlength="120">
+              <button type="submit" class="btn-small">Enviar</button>
+            </form>
+          </div>
+
+          <div id="cancel-zone">
+            <button type="button" id="cancel-btn" class="btn-ghost danger">Cancelar viaje</button>
+            <div id="cancel-box" class="cancel-box" hidden>
+              <p>Cancelar cuesta <strong>₡2 000</strong> y a Jaime le va a dar tristeza. ¿Seguro?</p>
+              <div class="cancel-actions">
+                <button type="button" id="cancel-yes" class="btn-small danger">Sí, cancelar</button>
+                <button type="button" id="cancel-no" class="btn-small">Mejor no</button>
+              </div>
+            </div>
+            <p id="no-cancel" class="fine" hidden>Ya estás adentro: este viaje no se puede cancelar. Jaime lo sabe.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANTALLA 4: FINAL ============ -->
+    <section id="screen-done" class="screen" aria-labelledby="t-done">
+      <div class="panel narrow">
+        <p class="eyebrow">Viaje terminado</p>
+        <h1 id="t-done">Llegaste. Jaime también.</h1>
+        <p id="done-route" class="lead"></p>
+
+        <ul id="receipt-lines" class="lines"></ul>
+        <div class="total-row"><span>Total del viaje</span><strong id="receipt-total"></strong></div>
+
+        <h2>Calificá a Jaime</h2>
+        <div id="stars" class="stars" role="group" aria-label="Calificación"></div>
+        <p id="rating-msg" class="fine" aria-live="polite">Elegí de 1 a 5 estrellas.</p>
+
+        <label for="comment" class="sr">Comentario</label>
+        <textarea id="comment" rows="2" placeholder="Comentario (Jaime lo va a leer en voz alta)"></textarea>
+
+        <h2>Propina</h2>
+        <div id="tips" class="tips" role="group" aria-label="Propina">
+          <button type="button" data-tip="10">10%</button>
+          <button type="button" data-tip="20">20%</button>
+          <button type="button" data-tip="40">40%</button>
+          <button type="button" data-tip="50">Lo que Jaime merezca (50%)</button>
+        </div>
+        <div class="total-row"><span>Propina</span><strong id="tip-line">₡0</strong></div>
+        <div class="total-row big"><span>Total a pagar</span><strong id="final-total"></strong></div>
+
+        <button type="button" id="pay-btn" class="btn-primary">Pagar a Jaime</button>
+        <p id="pay-msg" class="pay-msg" aria-live="polite"></p>
+        <button type="button" id="new-trip" class="btn-ghost">Pedir otro viaje</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>JaimeGo es una página de broma. No está afiliada con ninguna empresa, ni siquiera con Jaime.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
